@@ -1,0 +1,14 @@
+# Local environment files (never commit real values)
+.env*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Signing credentials and certificates
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+credentials.json

@@ -1,0 +1,914 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Memory Machine API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: threads
+    description: Conversation thread operations
+  - name: messages
+    description: Message operations
+  - name: settings
+    description: User settings
+  - name: stats
+    description: Stats and analytics
+  - name: profiles
+    description: Persona profile operations
+  - name: memory
+    description: Smart memory retrieval
+  - name: security
+    description: Security and audit log
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /threads:
+    get:
+      operationId: listThreads
+      tags: [threads]
+      summary: List all conversation threads
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: archived
+          in: query
+          schema:
+            type: boolean
+        - name: from
+          in: query
+          description: Filter threads created on or after this date (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: to
+          in: query
+          description: Filter threads created on or before this date (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: profileId
+          in: query
+          description: Filter threads by profile ID
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of threads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Thread"
+    post:
+      operationId: createThread
+      tags: [threads]
+      summary: Create a new thread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateThreadBody"
+      responses:
+        "201":
+          description: Created thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+
+  /threads/{threadId}:
+    get:
+      operationId: getThread
+      tags: [threads]
+      summary: Get a thread by ID
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateThread
+      tags: [threads]
+      summary: Update a thread (rename, archive, pin)
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateThreadBody"
+      responses:
+        "200":
+          description: Updated thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+    delete:
+      operationId: deleteThread
+      tags: [threads]
+      summary: Delete a thread
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /threads/{threadId}/messages:
+    get:
+      operationId: getThreadMessages
+      tags: [messages]
+      summary: Get all messages for a thread
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message and get Grok AI response (SSE streaming)
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: Saved user message (streaming handled via SSE at /api/threads/{threadId}/stream)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /threads/{threadId}/stream:
+    post:
+      operationId: streamMessage
+      tags: [messages]
+      summary: Stream a Grok AI response for the latest user message (SSE)
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: SSE stream of response tokens
+
+  /threads/{threadId}/import:
+    post:
+      operationId: importMessages
+      tags: [messages]
+      summary: Import a conversation into a thread (text or JSON)
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportMessagesBody"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+
+  /threads/{threadId}/export:
+    get:
+      operationId: exportThread
+      tags: [threads]
+      summary: Export thread as JSON or Markdown
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, markdown]
+            default: json
+      responses:
+        "200":
+          description: Exported thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResult"
+
+  /messages/recent:
+    get:
+      operationId: getRecentMessages
+      tags: [messages]
+      summary: Get recent messages across all threads for the authenticated user (flat list, newest first)
+      description: >
+        Returns the most recent non-summary messages across every thread owned by
+        the caller, ordered newest-first. Designed for 2WAI session-start context
+        loading — Leo reads this once before the voice WebSocket opens.
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of messages to return (1–200, default 40)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 40
+      responses:
+        "200":
+          description: Flat list of recent messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+  /threads/{threadId}/memory-preview:
+    get:
+      operationId: getMemoryPreview
+      tags: [memory]
+      summary: Preview which memories would be retrieved for a given query
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: q
+          in: query
+          description: Query text to use for semantic search
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Memory preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryPreview"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get user settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update user settings (incl. Grok API key)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsBody"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /settings/mcp-token:
+    post:
+      operationId: generateMcpToken
+      tags: [settings]
+      summary: Generate or regenerate the MCP connector token
+      responses:
+        "200":
+          description: Updated settings with new MCP token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get overall vault stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaultStats"
+
+  /profiles:
+    get:
+      operationId: listProfiles
+      tags: [profiles]
+      summary: List all profiles for the current user (auto-creates Default if none)
+      responses:
+        "200":
+          description: List of profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profile"
+    post:
+      operationId: createProfile
+      tags: [profiles]
+      summary: Create a new profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProfileBody"
+      responses:
+        "201":
+          description: Created profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /profiles/{profileId}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Get a profile by ID
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProfile
+      tags: [profiles]
+      summary: Update a profile
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    delete:
+      operationId: deleteProfile
+      tags: [profiles]
+      summary: Delete a profile
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /security/audit-log:
+    get:
+      operationId: getAuditLog
+      tags: [security]
+      summary: Get the last 90 days of security audit events for the authenticated user
+      responses:
+        "200":
+          description: List of audit events newest-first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEvent"
+
+components:
+  schemas:
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+          enum:
+            - sign_in
+            - keyphrase_set
+            - keyphrase_verified
+            - device_registered
+            - device_revoked
+            - snapshot_created
+            - snapshot_restored
+            - snapshot_deleted
+            - deletion_requested
+        metadata:
+          type: object
+          nullable: true
+          additionalProperties: true
+        ip:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - action
+        - createdAt
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Thread:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        profileId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        archived:
+          type: boolean
+        pinned:
+          type: boolean
+        model:
+          type: string
+        messageCount:
+          type: integer
+        memoryWeight:
+          type: integer
+        lastMessageAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - userId
+        - title
+        - archived
+        - pinned
+        - model
+        - messageCount
+        - memoryWeight
+        - createdAt
+        - updatedAt
+
+    CreateThreadBody:
+      type: object
+      properties:
+        title:
+          type: string
+        model:
+          type: string
+        profileId:
+          type: integer
+      required:
+        - title
+
+    UpdateThreadBody:
+      type: object
+      properties:
+        title:
+          type: string
+        archived:
+          type: boolean
+        pinned:
+          type: boolean
+        model:
+          type: string
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        threadId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content:
+          type: string
+        isSummary:
+          type: boolean
+        tokenCount:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - threadId
+        - role
+        - content
+        - isSummary
+        - createdAt
+
+    SendMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    ImportMessagesBody:
+      type: object
+      properties:
+        raw:
+          type: string
+          description: Raw text or JSON string of the conversation
+        format:
+          type: string
+          enum: [auto, json, text]
+          default: auto
+      required:
+        - raw
+
+    ImportResult:
+      type: object
+      properties:
+        importedCount:
+          type: integer
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+      required:
+        - importedCount
+        - messages
+
+    ExportResult:
+      type: object
+      properties:
+        threadId:
+          type: integer
+        title:
+          type: string
+        format:
+          type: string
+        content:
+          type: string
+        exportedAt:
+          type: string
+      required:
+        - threadId
+        - title
+        - format
+        - content
+        - exportedAt
+
+    MemorySource:
+      type: object
+      properties:
+        threadId:
+          type: integer
+        title:
+          type: string
+        reason:
+          type: string
+          enum: [pinned, semantic, recent]
+        relevanceScore:
+          type: ["number", "null"]
+        messageCount:
+          type: integer
+      required:
+        - threadId
+        - title
+        - reason
+        - messageCount
+
+    MemoryPreview:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemorySource"
+        totalContextMessages:
+          type: integer
+        smartRetrievalEnabled:
+          type: boolean
+        pgvectorAvailable:
+          type: boolean
+      required:
+        - sources
+        - totalContextMessages
+        - smartRetrievalEnabled
+        - pgvectorAvailable
+
+    Settings:
+      type: object
+      properties:
+        userId:
+          type: string
+        hasApiKey:
+          type: boolean
+        defaultModel:
+          type: string
+        maxContextMessages:
+          type: integer
+        mcpToken:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - userId
+        - hasApiKey
+        - defaultModel
+        - maxContextMessages
+        - mcpToken
+        - createdAt
+        - updatedAt
+
+    UpdateSettingsBody:
+      type: object
+      properties:
+        apiKey:
+          type: string
+        defaultModel:
+          type: string
+        maxContextMessages:
+          type: integer
+
+    VaultStats:
+      type: object
+      properties:
+        totalThreads:
+          type: integer
+        activeThreads:
+          type: integer
+        archivedThreads:
+          type: integer
+        totalMessages:
+          type: integer
+        userMessages:
+          type: integer
+        assistantMessages:
+          type: integer
+        oldestThreadAt:
+          type: ["string", "null"]
+        newestThreadAt:
+          type: ["string", "null"]
+      required:
+        - totalThreads
+        - activeThreads
+        - archivedThreads
+        - totalMessages
+        - userMessages
+        - assistantMessages
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+        emoji:
+          type: string
+        color:
+          type: string
+        personalityNotes:
+          type: ["string", "null"]
+        chatProvider:
+          type: string
+          enum: [xai, openai, anthropic, google]
+        hasApiKey:
+          type: boolean
+        hasAnthropicApiKey:
+          type: boolean
+        hasGoogleApiKey:
+          type: boolean
+        defaultModel:
+          type: string
+        maxContextMessages:
+          type: integer
+        embeddingProvider:
+          type: string
+          enum: [xai, openai]
+        hasOpenAiApiKey:
+          type: boolean
+        smartRetrieval:
+          type: boolean
+        topNMemories:
+          type: integer
+        alwaysIncludeLastN:
+          type: integer
+        memoryDateFrom:
+          type: ["string", "null"]
+        memoryDateTo:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - userId
+        - name
+        - emoji
+        - color
+        - chatProvider
+        - hasApiKey
+        - hasAnthropicApiKey
+        - hasGoogleApiKey
+        - defaultModel
+        - maxContextMessages
+        - embeddingProvider
+        - hasOpenAiApiKey
+        - smartRetrieval
+        - topNMemories
+        - alwaysIncludeLastN
+        - createdAt
+        - updatedAt
+
+    CreateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        emoji:
+          type: string
+        color:
+          type: string
+        personalityNotes:
+          type: string
+        chatProvider:
+          type: string
+          enum: [xai, openai, anthropic, google]
+        apiKey:
+          type: string
+        anthropicApiKey:
+          type: string
+        googleApiKey:
+          type: string
+        defaultModel:
+          type: string
+        maxContextMessages:
+          type: integer
+        embeddingProvider:
+          type: string
+          enum: [xai, openai]
+        openAiApiKey:
+          type: string
+        smartRetrieval:
+          type: boolean
+        topNMemories:
+          type: integer
+        alwaysIncludeLastN:
+          type: integer
+        memoryDateFrom:
+          type: ["string", "null"]
+        memoryDateTo:
+          type: ["string", "null"]
+      required:
+        - name
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        emoji:
+          type: string
+        color:
+          type: string
+        personalityNotes:
+          type: string
+        chatProvider:
+          type: string
+          enum: [xai, openai, anthropic, google]
+        apiKey:
+          type: string
+        anthropicApiKey:
+          type: string
+        googleApiKey:
+          type: string
+        defaultModel:
+          type: string
+        maxContextMessages:
+          type: integer
+        embeddingProvider:
+          type: string
+          enum: [xai, openai]
+        openAiApiKey:
+          type: string
+        smartRetrieval:
+          type: boolean
+        topNMemories:
+          type: integer
+        alwaysIncludeLastN:
+          type: integer
+        memoryDateFrom:
+          type: ["string", "null"]
+        memoryDateTo:
+          type: ["string", "null"]
