@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - packages/*
+
+onlyBuiltDependencies:
+  - esbuild
+
+# Security: force patched versions of transitive deps (pnpm audit --prod: no high/critical).
+# All are build/CLI-time tools pulled in by Expo; none ship in the API runtime.
+overrides:
+  postcss: ^8.5.18
+  cross-spawn: ^7.1.1
+  ws: ^8.23.0
+  decode-uri-component: ^0.5.1
+  tar: ^8.0.2
+
+# image-size 1.x (Metro, build-time only, parses this repo's own icons/images, never untrusted input).
+# The fix is image-size >=2, which breaks Metro asset bundling (verified: "First argument to DataView
+# constructor must be an ArrayBuffer"). Drop these when Expo/Metro ships image-size 2 support.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-5p2g-fcmc-qvqq
+    - GHSA-w3rx-r6r6-pgpr

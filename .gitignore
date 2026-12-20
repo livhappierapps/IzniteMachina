@@ -1,9 +1,19 @@
 # Local environment files (never commit real values)
+.env
 .env*
 !.env.example
 
-# Dependencies
+# Dependencies & build output
 node_modules/
+dist/
+.expo/
+web-build/
+ios/
+android/
+*.tsbuildinfo
+coverage/
+.DS_Store
+/staging/
 
 # Signing credentials and certificates
 *.p8
