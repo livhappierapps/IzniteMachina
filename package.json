@@ -1,0 +1,17 @@
+{
+  "name": "iznite-machina",
+  "private": true,
+  "version": "1.0.1",
+  "packageManager": "pnpm@10.34.6",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "dev:api": "pnpm --filter @iznite-machina/api dev",
+    "dev:mobile": "pnpm --filter @iznite-machina/mobile start"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2"
+  }
+}

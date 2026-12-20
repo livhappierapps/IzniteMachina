@@ -1,0 +1,58 @@
+# Render Blueprint for Iznite Machina API — FREE plan only (no card, no disk).
+# NOTE: Production currently still deploys `memory-machine-api` from
+# `livhappierapps/memory-machine`. Do not repoint Render until Liv approves.
+#
+# All secrets, user IDs, machine IDs, and environment-specific values use
+# `sync: false` and must be entered in the Render dashboard — never committed.
+services:
+  - type: web
+    name: iznite-machina-api
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false --filter "@iznite-machina/api..." && pnpm --filter "@iznite-machina/api..." build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/db/**
+        - packages/import/**
+        - pnpm-lock.yaml
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: CLERK_ISSUER
+        sync: false
+      - key: CLERK_AUTHORIZED_PARTIES
+        sync: false
+      # Fail-closed Clerk session allowlist (comma-separated user_... IDs).
+      - key: ALLOWED_CLERK_USER_IDS
+        sync: false
+      # Server-to-server key hash for Middlemain (header x-mm-service-key).
+      - key: SERVICE_KEY_SHA256
+        sync: false
+      - key: SERVICE_KEY_CLERK_USER_ID
+        sync: false
+      # Clerk M2M allowlisted machine IDs (mch_...) and min issued-at rotation lever.
+      - key: CLERK_M2M_MACHINE_IDS
+        sync: false
+      - key: CLERK_M2M_MIN_IAT
+        sync: false
+      # Read/search only by default. Add profile:write / memories:write only with owner approval.
+      - key: SERVICE_KEY_SCOPES
+        value: read
+      - key: STAGING_DIR
+        value: /tmp/mm-staging
+      - key: BLOB_DIR
+        value: /tmp/mm-blobs
+      - key: RUN_MIGRATIONS
+        value: "true"
