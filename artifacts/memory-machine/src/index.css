@@ -1,0 +1,402 @@
+@layer theme, base, clerk, components, utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ── NEON AQUA DARK THEME ────────────────────────────────────── */
+/* Neon colour: minty aqua — Statue of Liberty green, shifted cool */
+/* hsl(174 85% 52%) ≈ #1AD4BE                                    */
+
+:root {
+  --neon-h: 174;
+  --neon-s: 85%;
+  --neon-l: 52%;
+  --neon: var(--neon-h) var(--neon-s) var(--neon-l);
+
+  --button-outline: rgba(26, 212, 190, 0.18);
+  --badge-outline: rgba(26, 212, 190, 0.08);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+
+  /* Medium grey background */
+  --background: 240 8% 20%;
+  --foreground: 0 0% 97%;
+
+  --border: 174 40% 32%;
+  --input: 240 8% 26%;
+  --ring: 174 85% 52%;
+
+  --primary: 174 85% 52%;
+  --primary-foreground: 240 30% 8%;
+
+  --secondary: 240 8% 28%;
+  --secondary-foreground: 0 0% 92%;
+
+  --accent: 174 50% 22%;
+  --accent-foreground: 174 85% 70%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --muted: 240 8% 25%;
+  --muted-foreground: 240 5% 58%;
+
+  --card: 240 8% 23%;
+  --card-foreground: 0 0% 97%;
+  --card-border: 174 35% 28%;
+
+  --popover: 240 8% 22%;
+  --popover-foreground: 0 0% 97%;
+  --popover-border: 174 35% 28%;
+
+  --sidebar: 240 8% 17%;
+  --sidebar-foreground: 0 0% 90%;
+  --sidebar-border: 174 35% 25%;
+  --sidebar-primary: 174 85% 52%;
+  --sidebar-primary-foreground: 240 30% 8%;
+  --sidebar-accent: 240 8% 22%;
+  --sidebar-accent-foreground: 0 0% 90%;
+  --sidebar-ring: 174 85% 52%;
+
+  --chart-1: 174 85% 52%;
+  --chart-2: 196 80% 55%;
+  --chart-3: 155 70% 50%;
+  --chart-4: 210 70% 58%;
+  --chart-5: 140 60% 55%;
+
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'JetBrains Mono', Menlo, monospace;
+  --radius: 0.5rem;
+
+  --shadow-2xs: 0px 2px 0px 0px rgba(0, 0, 0, 0.25);
+  --shadow-xs: 0px 2px 0px 0px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0px 2px 4px rgba(0, 0, 0, 0.4);
+  --shadow: 0px 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0px 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0px 8px 20px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0px 12px 30px rgba(0, 0, 0, 0.6);
+  --shadow-2xl: 0px 20px 48px rgba(0, 0, 0, 0.65);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+/* Keep .dark pointing to same palette (already dark by default) */
+.dark {
+  --background: 240 8% 20%;
+  --foreground: 0 0% 97%;
+  --border: 174 40% 32%;
+  --input: 240 8% 26%;
+  --ring: 174 85% 52%;
+  --primary: 174 85% 52%;
+  --primary-foreground: 240 30% 8%;
+  --secondary: 240 8% 28%;
+  --secondary-foreground: 0 0% 92%;
+  --accent: 174 50% 22%;
+  --accent-foreground: 174 85% 70%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --muted: 240 8% 25%;
+  --muted-foreground: 240 5% 58%;
+  --card: 240 8% 23%;
+  --card-foreground: 0 0% 97%;
+  --card-border: 174 35% 28%;
+  --popover: 240 8% 22%;
+  --popover-foreground: 0 0% 97%;
+  --popover-border: 174 35% 28%;
+  --sidebar: 240 8% 17%;
+  --sidebar-foreground: 0 0% 90%;
+  --sidebar-border: 174 35% 25%;
+  --sidebar-primary: 174 85% 52%;
+  --sidebar-primary-foreground: 240 30% 8%;
+  --sidebar-accent: 240 8% 22%;
+  --sidebar-accent-foreground: 0 0% 90%;
+  --sidebar-ring: 174 85% 52%;
+  --chart-1: 174 85% 52%;
+  --chart-2: 196 80% 55%;
+  --chart-3: 155 70% 50%;
+  --chart-4: 210 70% 58%;
+  --chart-5: 140 60% 55%;
+}
+
+/* ── NEON GLOW KEYFRAME ──────────────────────────────────────── */
+@keyframes neon-pulse {
+  0%, 100% {
+    text-shadow:
+      0 0 6px hsl(var(--neon) / 0.9),
+      0 0 14px hsl(var(--neon) / 0.7),
+      0 0 28px hsl(var(--neon) / 0.4),
+      0 0 55px hsl(var(--neon) / 0.2);
+  }
+  50% {
+    text-shadow:
+      0 0 8px hsl(var(--neon) / 1),
+      0 0 20px hsl(var(--neon) / 0.85),
+      0 0 40px hsl(var(--neon) / 0.55),
+      0 0 75px hsl(var(--neon) / 0.3);
+  }
+}
+
+@keyframes neon-box-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 5px hsl(var(--neon) / 0.6),
+      0 0 14px hsl(var(--neon) / 0.4),
+      0 0 28px hsl(var(--neon) / 0.2),
+      inset 0 0 5px hsl(var(--neon) / 0.05);
+  }
+  50% {
+    box-shadow:
+      0 0 8px hsl(var(--neon) / 0.8),
+      0 0 22px hsl(var(--neon) / 0.55),
+      0 0 45px hsl(var(--neon) / 0.3),
+      inset 0 0 8px hsl(var(--neon) / 0.08);
+  }
+}
+
+/* ── BASE STYLES ─────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100dvh;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--neon) / 0.35);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--neon) / 0.6);
+  }
+
+  /* Input focus glow */
+  input:focus-visible,
+  textarea:focus-visible,
+  [role="combobox"]:focus-visible {
+    outline: none;
+    border-color: hsl(var(--neon)) !important;
+    box-shadow:
+      0 0 0 1px hsl(var(--neon) / 0.5),
+      0 0 10px hsl(var(--neon) / 0.3),
+      0 0 20px hsl(var(--neon) / 0.15) !important;
+  }
+}
+
+/* ── NEON UTILITY CLASSES ────────────────────────────────────── */
+@layer utilities {
+
+  /* Glowing neon text */
+  .neon-text {
+    color: hsl(var(--neon));
+    text-shadow:
+      0 0 6px hsl(var(--neon) / 0.9),
+      0 0 16px hsl(var(--neon) / 0.6),
+      0 0 32px hsl(var(--neon) / 0.35),
+      0 0 60px hsl(var(--neon) / 0.15);
+  }
+
+  /* Animated neon text */
+  .neon-text-pulse {
+    color: hsl(var(--neon));
+    animation: neon-pulse 3s ease-in-out infinite;
+  }
+
+  /* Neon border/box glow */
+  .neon-border {
+    border-color: hsl(var(--neon));
+    box-shadow:
+      0 0 5px hsl(var(--neon) / 0.5),
+      0 0 14px hsl(var(--neon) / 0.3),
+      0 0 28px hsl(var(--neon) / 0.15);
+  }
+
+  /* Animated neon box */
+  .neon-box-pulse {
+    border-color: hsl(var(--neon));
+    animation: neon-box-pulse 3s ease-in-out infinite;
+  }
+
+  /* Neon glow on any element (no border) */
+  .neon-glow {
+    box-shadow:
+      0 0 8px hsl(var(--neon) / 0.65),
+      0 0 20px hsl(var(--neon) / 0.4),
+      0 0 40px hsl(var(--neon) / 0.2);
+  }
+
+  /* Hide ugly search cancel button */
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  /* Placeholder styling for contentEditable */
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+
+  .no-default-hover-elevate {}
+  .no-default-active-elevate {}
+
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}
+
+/* ── GLOBAL NEON ACCENTS ─────────────────────────────────────── */
+
+/* Primary buttons glow */
+button[class*="bg-primary"],
+a[class*="bg-primary"],
+.btn-primary {
+  box-shadow:
+    0 0 8px hsl(var(--neon) / 0.55),
+    0 0 20px hsl(var(--neon) / 0.3),
+    0 0 40px hsl(var(--neon) / 0.12);
+  transition: box-shadow 0.2s ease;
+}
+
+button[class*="bg-primary"]:hover,
+a[class*="bg-primary"]:hover,
+.btn-primary:hover {
+  box-shadow:
+    0 0 12px hsl(var(--neon) / 0.75),
+    0 0 28px hsl(var(--neon) / 0.5),
+    0 0 55px hsl(var(--neon) / 0.25);
+}
+
+/* Neon separator / horizontal rule */
+hr {
+  border-color: hsl(var(--neon) / 0.25);
+  box-shadow: 0 0 6px hsl(var(--neon) / 0.15);
+}
